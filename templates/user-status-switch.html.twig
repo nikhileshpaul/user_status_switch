@@ -1,0 +1,9 @@
+<div class="user-status-switch" data-user-id="{{ user_id }}" data-csrf-token="{{ csrf_token }}">
+  <label class="toggle-switch">
+    <input type="checkbox" class="toggle-checkbox" data-user-id="{{ user_id }}" {{ status ? 'checked' : '' }}>
+    <span class="toggle-slider"></span>
+    <span class="toggle-label {{ status ? 'active' : 'blocked' }}">
+      {{ status ? 'Active'|t : 'Blocked'|t }}
+    </span>
+  </label>
+</div>

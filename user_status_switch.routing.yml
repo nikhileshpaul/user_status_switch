@@ -1,0 +1,8 @@
+user_status_switch.toggle:
+  path: '/admin/people/toggle-status/{user}'
+  defaults:
+    _controller: '\Drupal\user_status_switch\Controller\UserStatusSwitchController::toggle'
+  requirements:
+    _permission: 'administer users'
+  options:
+    _admin_route: TRUE

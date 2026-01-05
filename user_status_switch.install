@@ -1,0 +1,121 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the User Status Switch module.
+ */
+
+use Drupal\views\Entity\View;
+
+/**
+ * Implements hook_install().
+ */
+function user_status_switch_install() {
+  // Load the People view.
+  $view = View::load('user_admin_people');
+  
+  if (!$view) {
+    \Drupal::messenger()->addWarning(t('People view not found. Please add the Quick User Status Switch field manually.'));
+    return;
+  }
+  
+  $display = $view->getDisplay('default');
+  
+  // Check if the field already exists.
+  if (isset($display['display_options']['fields']['user_status_switch_field'])) {
+    return;
+  }
+  
+  // Add the quick user status switch field configuration.
+  $field_config = [
+    'id' => 'user_status_switch_field',
+    'table' => 'users_field_data',
+    'field' => 'user_status_switch_field',
+    'relationship' => 'none',
+    'group_type' => 'group',
+    'admin_label' => '',
+    'label' => 'Quick Status',
+    'exclude' => FALSE,
+    'alter' => [
+      'alter_text' => FALSE,
+    ],
+    'element_type' => '',
+    'element_class' => '',
+    'element_label_type' => '',
+    'element_label_class' => '',
+    'element_label_colon' => TRUE,
+    'element_wrapper_type' => '',
+    'element_wrapper_class' => '',
+    'element_default_classes' => TRUE,
+    'empty' => '',
+    'hide_empty' => FALSE,
+    'empty_zero' => FALSE,
+    'hide_alter_empty' => TRUE,
+    'plugin_id' => 'user_status_switch_field',
+    'entity_type' => 'user',
+    'entity_field' => 'status',
+  ];
+  
+  // Get current fields.
+  $fields = $display['display_options']['fields'] ?? [];
+  
+  // Insert the toggle field after the name field.
+  $new_fields = [];
+  $inserted = FALSE;
+  
+  foreach ($fields as $key => $field) {
+    $new_fields[$key] = $field;
+    
+    // Insert after name field.
+    if ($key === 'name' && !$inserted) {
+      $new_fields['user_status_switch_field'] = $field_config;
+      $inserted = TRUE;
+    }
+  }
+  
+  // If name field wasn't found, try 'name' or just beginning.
+  if (!$inserted) {
+    $new_fields = ['user_status_switch_field' => $field_config] + $new_fields;
+  }
+  
+  // Update the display configuration.
+  $display['display_options']['fields'] = $new_fields;
+  
+  // Update the view's default display.
+  $displays = $view->get('display');
+  $displays['default'] = $display;
+  $view->set('display', $displays);
+  $view->save();
+  
+  // Clear caches to ensure the new field is recognized.
+  drupal_flush_all_caches();
+  
+  \Drupal::messenger()->addStatus(t('Quick User Status Switch field has been automatically added to the People view.'));
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function user_status_switch_uninstall() {
+  // Load the People view.
+  $view = View::load('user_admin_people');
+  
+  if (!$view) {
+    return;
+  }
+  
+  $display = $view->getDisplay('default');
+  
+  // Remove the toggle field if it exists.
+  if (isset($display['display_options']['fields']['user_status_switch_field'])) {
+    unset($display['display_options']['fields']['user_status_switch_field']);
+    
+    $displays = $view->get('display');
+    $displays['default'] = $display;
+    $view->set('display', $displays);
+    $view->save();
+    
+    drupal_flush_all_caches();
+    \Drupal::messenger()->addStatus(t('Quick User Status Switch field has been removed from the People view.'));
+  }
+}

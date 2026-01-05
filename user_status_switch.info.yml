@@ -1,0 +1,8 @@
+name: 'User Status Switch'
+type: module
+description: 'Adds a quick AJAX-powered toggle switch to the user listing page to activate or block users.'
+package: User
+core_version_requirement: ^9.4 || ^10 || ^11
+dependencies:
+  - drupal:user
+  - drupal:views

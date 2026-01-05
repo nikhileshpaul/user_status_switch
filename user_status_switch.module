@@ -1,0 +1,35 @@
+<?php
+
+/**
+ * @file
+ * Primary module help and hook implementations for User Status Switch.
+ */
+
+/**
+ * Implements hook_views_data_alter().
+ */
+function user_status_switch_views_data_alter(array &$data) {
+  $data['users_field_data']['user_status_switch_field'] = [
+    'title' => t('Quick User Status Switch'),
+    'help' => t('Displays an AJAX-powered toggle switch to activate or block users.'),
+    'field' => [
+      'id' => 'user_status_switch_field',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_theme().
+ */
+function user_status_switch_theme($existing, $type, $theme, $path) {
+  return [
+    'user_status_switch' => [
+      'variables' => [
+        'user_id' => NULL,
+        'status' => NULL,
+        'csrf_token' => NULL,
+      ],
+      'template' => 'user-status-switch',
+    ],
+  ];
+}
